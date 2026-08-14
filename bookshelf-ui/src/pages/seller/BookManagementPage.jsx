@@ -1,0 +1,403 @@
+import { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
+import { bookService, categoryService } from '../../api/services';
+import { getErrorMessage } from '../../api/axios';
+import Input, { TextArea, Select } from '../../components/common/Input';
+import Button from '../../components/common/Button';
+import LoadingSpinner from '../../components/common/LoadingSpinner';
+import ErrorMessage from '../../components/common/ErrorMessage';
+import Pagination from '../../components/common/Pagination';
+import styles from '../admin/AdminPages.module.css';
+
+const emptyBook = {
+  title: '',
+  author: '',
+  isbn: '',
+  publisher: '',
+  description: '',
+  msrp: '',
+  publicationYear: '',
+  language: 'English',
+  imageUrl: '',
+  pageCount: '',
+  categoryId: '',
+};
+
+export default function BookManagementPage() {
+  
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const [showForm, setShowForm] = useState(false);
+  
+  const [form, setForm] = useState(emptyBook);
+
+  const [importIsbn, setImportIsbn] = useState('');
+  const [importCategoryId, setImportCategoryId] = useState('');
+
+  const load = async () => {
+
+  setLoading(true);
+
+  try {
+
+    const categoriesData = await categoryService.getAll();
+
+    setCategories(categoriesData);
+
+  } catch (err) {
+
+    setError(getErrorMessage(err));
+
+  } finally {
+
+    setLoading(false);
+
+  }
+
+};
+
+  useEffect(() => {
+
+    load();
+
+  }, []);
+
+  const handleSubmit = async (e) => {
+
+    e.preventDefault();
+
+    const payload = {
+
+      ...form,
+
+      categoryId: Number(form.categoryId),
+
+      msrp: form.msrp
+        ? Number(form.msrp)
+        : undefined,
+
+      publicationYear: form.publicationYear
+        ? Number(form.publicationYear)
+        : undefined,
+
+      pageCount: form.pageCount
+        ? Number(form.pageCount)
+        : undefined,
+
+    };
+
+    try {
+      await bookService.create(payload);
+        toast.success("Book Created");
+        setForm(emptyBook);
+        load();
+    } catch (err) {
+
+      toast.error(getErrorMessage(err));
+
+    }
+
+  };
+
+
+  const handleImport = async (e) => {
+
+    e.preventDefault();
+
+    try {
+
+      await bookService.importByIsbn({
+
+        isbn: importIsbn,
+
+        categoryId: Number(importCategoryId),
+
+      });
+
+      toast.success("Book imported successfully");
+
+      setImportIsbn('');
+
+      setImportCategoryId('');
+
+      load();
+
+    } catch (err) {
+
+      toast.error(getErrorMessage(err));
+
+    }
+
+  };
+    return (
+    <div className={`page container ${styles.page}`}>
+
+      <div className={styles.header}>
+
+        <div>
+          <h1 className="pageTitle">Add Books</h1>
+
+          <p className="pageSubtitle">
+            Create books and import books using ISBN
+          </p>
+        </div>
+
+        <Button
+  onClick={() => {
+    setShowForm(true);
+    setForm(emptyBook);
+  }}
+>
+  Add New Book
+</Button>
+
+      </div>
+
+      <form
+        onSubmit={handleImport}
+        className={styles.importForm}
+      >
+
+        <Input
+          label="Import by ISBN"
+          value={importIsbn}
+          onChange={(e) =>
+            setImportIsbn(e.target.value)
+          }
+          placeholder="978..."
+          required
+        />
+
+        <Select
+          label="Category"
+          value={importCategoryId}
+          onChange={(e) =>
+            setImportCategoryId(e.target.value)
+          }
+          required
+        >
+
+          <option value="">Select Category</option>
+
+          {categories.map(category => (
+
+            <option
+              key={category.id}
+              value={category.id}
+            >
+              {category.name}
+            </option>
+
+          ))}
+
+        </Select>
+
+        <Button type="submit">
+
+          Import Book
+
+        </Button>
+
+      </form>
+
+      {showForm && (
+
+        <form
+          onSubmit={handleSubmit}
+          className={styles.bookForm}
+        >
+
+          <h2>Add New Book</h2>
+          <div className={styles.formGrid}>
+
+            <Input
+              label="Title"
+              value={form.title}
+              required
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  title: e.target.value,
+                })
+              }
+            />
+
+            <Input
+              label="Author"
+              value={form.author}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  author: e.target.value,
+                })
+              }
+            />
+
+            <Input
+              label="ISBN"
+              value={form.isbn}
+              required
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  isbn: e.target.value,
+                })
+              }
+            />
+
+            <Input
+              label="Publisher"
+              value={form.publisher}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  publisher: e.target.value,
+                })
+              }
+            />
+
+            <Select
+              label="Category"
+              value={form.categoryId}
+              required
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  categoryId: e.target.value,
+                })
+              }
+            >
+
+              <option value="">
+                Select Category
+              </option>
+
+              {categories.map(category => (
+
+                <option
+                  key={category.id}
+                  value={category.id}
+                >
+                  {category.name}
+                </option>
+
+              ))}
+
+            </Select>
+
+            <Input
+              label="MSRP"
+              type="number"
+              value={form.msrp}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  msrp: e.target.value,
+                })
+              }
+            />
+
+            <Input
+              label="Publication Year"
+              type="number"
+              value={form.publicationYear}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  publicationYear:
+                    e.target.value,
+                })
+              }
+            />
+
+            <Input
+              label="Pages"
+              type="number"
+              value={form.pageCount}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  pageCount: e.target.value,
+                })
+              }
+            />
+
+            <Input
+              label="Language"
+              value={form.language}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  language: e.target.value,
+                })
+              }
+            />
+
+            <Input
+              label="Image URL"
+              value={form.imageUrl}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  imageUrl: e.target.value,
+                })
+              }
+            />
+
+          </div>
+
+          <TextArea
+            label="Description"
+            value={form.description}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                description: e.target.value,
+              })
+            }
+          />
+
+          <div className={styles.formActions}>
+
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+
+                setShowForm(false);
+
+                setForm(emptyBook);
+
+              }}
+            >
+
+              Cancel
+
+            </Button>
+
+            <Button type="submit"> Create Book</Button>
+
+          </div>
+
+        </form>
+
+      )}
+
+      {loading && <LoadingSpinner fullPage />}
+
+      {error && (
+        <ErrorMessage
+          message={error}
+          onRetry={() => load()}
+        />
+      )}
+
+      
+
+    </div>
+
+  );
+
+}

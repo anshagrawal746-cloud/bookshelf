@@ -1,0 +1,87 @@
+.page {
+  padding-top: 2rem;
+  max-width: 640px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.role {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background: rgba(45, 90, 65, 0.1);
+  color: var(--color-primary);
+  border-radius: var(--radius-full);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.card {
+  background: var(--color-white);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 2rem;
+}
+
+.card h2 {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  margin-bottom: 1.5rem;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.details div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.details dt {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.details dd {
+  font-weight: 500;
+}
+
+.logout {
+  width: 100%;
+  padding: 0.875rem;
+  border: 1.5px solid var(--color-error);
+  color: var(--color-error);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.logout:hover {
+  background: var(--color-error);
+  color: var(--color-white);
+}
